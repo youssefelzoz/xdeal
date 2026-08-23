@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="X Deal – Admin Dashboard." />
+  <meta name="theme-color" content="#0A1628" />
+  <title>Admin Dashboard – X Deal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<script>try{var u=JSON.parse(localStorage.getItem('xdeal_user'));if(!u||u.role!=='admin')throw 0;}catch(e){location.href='login.html';}</script>
+
+<div id="app">
+
+  <div class="admin-shell" id="adminShell">
+
+    <!-- Sidebar (desktop) -->
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <div class="admin-sidebar__brand">
+        <span class="brand-x">X</span><span class="brand-deal">Deal</span>
+        <span class="admin-sidebar__tag" data-i18n="ADM_TAG">Admin</span>
+        <button class="admin-sidebar__close" id="adminMobileCloseBtn" aria-label="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <nav class="admin-sidebar__nav" id="adminNav" role="navigation" aria-label="Admin sections">
+        <button class="admin-nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge"></i><span data-i18n="ADM_NAV_DASHBOARD">Dashboard</span></button>
+        <button class="admin-nav-item" data-view="users"><i class="fa-solid fa-users"></i><span data-i18n="ADM_NAV_USERS">Users</span></button>
+        <button class="admin-nav-item" data-view="vendors"><i class="fa-solid fa-store"></i><span data-i18n="ADM_NAV_VENDORS">Vendors</span></button>
+        <button class="admin-nav-item" data-view="requests"><i class="fa-solid fa-file-circle-check"></i><span data-i18n="ADM_NAV_REQUESTS">Merchant Requests</span>
+          <span class="admin-nav-badge" id="reqBadge" hidden>0</span>
+        </button>
+        <button class="admin-nav-item" data-view="subscriptions"><i class="fa-solid fa-crown"></i><span data-i18n="ADM_NAV_SUBS">Subscriptions</span></button>
+        <button class="admin-nav-item" data-view="reports"><i class="fa-solid fa-chart-pie"></i><span data-i18n="REPORTS">Reports</span></button>
+        <button class="admin-nav-item" data-view="compliance"><i class="fa-solid fa-scale-balanced"></i><span data-i18n="ADM_NAV_COMPLIANCE">Compliance</span></button>
+        <button class="admin-nav-item" data-view="audit"><i class="fa-solid fa-shield-halved"></i><span data-i18n="ADM_NAV_AUDIT">Audit Log</span></button>
+        <button class="admin-nav-item" data-view="categories"><i class="fa-solid fa-layer-group"></i><span data-i18n="CATEGORIES">Categories</span></button>
+      </nav>
+      <div class="admin-sidebar__footer">
+          <button class="admin-sidebar__logoutbtn" id="adminLogoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-i18n="LOG_OUT">Log Out</span></button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="admin-main" role="main">
+      <header class="admin-topbar">
+        <h1 class="admin-topbar__title" id="adminViewTitle">Dashboard</h1>
+        <div class="admin-topbar__user">
+          <span id="adminUserName">Admin</span>
+          <div class="admin-topbar__avatar"><i class="fa-solid fa-user-shield"></i></div>
+        </div>
+      </header>
+
+      <div class="admin-content" id="adminContent"></div>
+    </main>
+  </div>
+
+  <!-- Bottom tabs (mobile) -->
+  <nav class="admin-bottom-nav" id="adminBottomNav" role="navigation" aria-label="Admin sections">
+    <button class="admin-bottom-item active" data-view="dashboard"><i class="fa-solid fa-gauge"></i><span data-i18n="NAV_HOME">Home</span></button>
+    <button class="admin-bottom-item" data-view="users"><i class="fa-solid fa-users"></i><span data-i18n="ADM_NAV_USERS">Users</span></button>
+    <button class="admin-bottom-item" data-view="vendors"><i class="fa-solid fa-store"></i><span data-i18n="ADM_NAV_VENDORS">Vendors</span></button>
+    <button class="admin-bottom-item" data-view="requests"><i class="fa-solid fa-file-circle-check"></i><span data-i18n="ADM_BOTTOM_REQUESTS">Requests</span></button>
+    <button class="admin-bottom-item" data-view="subscriptions"><i class="fa-solid fa-crown"></i><span data-i18n="ADM_BOTTOM_SUBS">Subs</span></button>
+    <button class="admin-bottom-item" data-view="reports"><i class="fa-solid fa-chart-pie"></i><span data-i18n="REPORTS">Reports</span></button>
+    <button class="admin-bottom-item" data-view="compliance"><i class="fa-solid fa-scale-balanced"></i><span data-i18n="ADM_NAV_COMPLIANCE">Compliance</span></button>
+    <button class="admin-bottom-item" data-view="audit"><i class="fa-solid fa-shield-halved"></i><span data-i18n="ADM_BOTTOM_AUDIT">Audit</span></button>
+    <button class="admin-bottom-item" data-view="categories"><i class="fa-solid fa-layer-group"></i><span data-i18n="CATEGORIES">Categories</span></button>
+  </nav>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <i class="fa-solid fa-circle-check toast-icon" aria-hidden="true"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- VENDOR FORM MODAL -->
+  <div class="modal-overlay" id="vendorFormModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal merchant-modal" id="vendorFormContent">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="vendorFormTitle">Add Vendor</h2>
+        <button class="modal-close-btn" id="closeVendorFormModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="vendorForm" novalidate class="merchant-form">
+        <input type="hidden" id="vId" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+          <div class="form-group"><label class="form-label" data-i18n="ADM_NAME_EN">Name (English)</label><input type="text" id="vName_en" class="form-input" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="ADM_NAME_AR">Name (Arabic)</label><input type="text" id="vName_ar" class="form-input" /></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+          <div class="form-group"><label class="form-label" data-i18n="CATEGORY">Category</label>
+            <select id="vCategory" class="form-input">
+              <option value="supermarkets" data-i18n="SUPERMARKETS">Supermarkets</option><option value="cafes" data-i18n="CAFES">Cafes</option>
+              <option value="restaurants" data-i18n="RESTAURANTS">Restaurants</option><option value="services" data-i18n="SERVICES">Services</option>
+              <option value="fashion" data-i18n="FASHION">Fashion</option><option value="electronics" data-i18n="ELECTRONICS">Electronics</option>
+              <option value="health" data-i18n="HEALTH">Health</option><option value="sports" data-i18n="SPORTS">Sports</option>
+              <option value="travel" data-i18n="TRAVEL">Travel</option><option value="education" data-i18n="EDUCATION">Education</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label" data-i18n="ADM_STATUS">Status</label>
+            <select id="vStatus" class="form-input"><option value="active" data-i18n="ACTIVE">Active</option><option value="inactive" data-i18n="INACTIVE">Inactive</option></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+          <div class="form-group"><label class="form-label" data-i18n="DISCOUNT">Discount %</label><input type="number" id="vDiscount" class="form-input" min="0" max="100" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="ORIGINAL_PRICE_EGP">Original Price (EGP)</label><input type="number" id="vPrice" class="form-input" min="0" /></div>
+        </div>
+        <div class="form-group"><label class="form-label" data-i18n="COVER_IMAGE_URL">Cover Image URL</label><input type="text" id="vCover" class="form-input" placeholder="https://..." /></div>
+        <div class="form-group"><label class="form-label" data-i18n="VALID_UNTIL">Valid Until</label><input type="date" id="vValidUntil" class="form-input" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+          <div class="form-group"><label class="form-label" data-i18n="DESCRIPTION_ENGLISH">Description (English)</label><textarea id="vDesc_en" class="form-input" rows="2" dir="auto"></textarea></div>
+          <div class="form-group"><label class="form-label">الوصف (عربي)</label><textarea id="vDesc_ar" class="form-input" rows="2" dir="auto"></textarea></div>
+        </div>
+        <div class="form-group" id="vBranchesWrap">
+          <label class="form-label" data-i18n="BRANCHES">Branches</label>
+          <div id="vBranchesList"></div>
+          <button type="button" class="link-btn" id="vAddBranchBtn" data-i18n="ADD_BRANCH">+ Add Branch</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+          <div class="form-group"><label class="form-label" data-i18n="ADM_TERMS_EN">Terms (English)</label><textarea id="vTerms_en" class="form-input" rows="3" dir="auto"></textarea></div>
+          <div class="form-group"><label class="form-label">الشروط (عربي)</label><textarea id="vTerms_ar" class="form-input" rows="3" dir="auto"></textarea></div>
+        </div>
+        <button type="button" class="link-btn" id="vAutoTranslateBtn"><i class="fa-solid fa-language"></i> ترجمة تلقائية (عربي ← إنجليزي)</button>
+        <button type="submit" class="modal-action-btn"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="ADM_SAVE_VENDOR">Save Vendor</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER DETAIL MODAL -->
+  <div class="modal-overlay" id="userDetailModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="userDetailContent">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="ADM_USER_DETAILS">User Details</h2>
+        <button class="modal-close-btn" id="closeUserDetailModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="userDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- REJECT REQUEST MODAL -->
+  <div class="modal-overlay" id="rejectModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="rejectModalContent">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="ADM_REJECT_REQUEST">Reject Request</h2>
+        <button class="modal-close-btn" id="closeRejectModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+          <div class="form-group"><label class="form-label" data-i18n="ADM_REASON_OPTIONAL">Reason (optional)</label><textarea id="rejectReason" class="form-input" rows="3"></textarea></div>
+          <button class="modal-action-btn modal-action-btn--danger" id="confirmRejectBtn"><i class="fa-solid fa-ban"></i> <span data-i18n="ADM_CONFIRM_REJECT">Confirm Reject</span></button>
+    </div>
+  </div>
+
+  <!-- CATEGORY FORM MODAL -->
+  <div class="modal-overlay" id="categoryFormModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal merchant-modal" id="categoryFormContent">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="categoryFormTitle">Add Category</h2>
+        <button class="modal-close-btn" id="closeCategoryFormModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="categoryForm" novalidate class="merchant-form">
+        <input type="hidden" id="cId" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);">
+          <div class="form-group"><label class="form-label" data-i18n="ADM_NAME_EN">Name (English)</label><input type="text" id="cNameEn" class="form-input" placeholder="e.g. Supermarkets" data-i18n="ADM_CNAME_EN_PH" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="ADM_NAME_AR">Name (Arabic)</label><input type="text" id="cNameAr" class="form-input" placeholder="مثال: سوبر ماركت" /></div>
+        </div>
+        <div class="form-group"><label class="form-label" data-i18n="ADM_SLUG_ID">Slug / ID (used in URLs, lowercase)</label><input type="text" id="cSlug" class="form-input" placeholder="supermarkets" /></div>
+        <div class="form-group"><label class="form-label" data-i18n="ADM_IMAGE_URL">Image URL</label><input type="text" id="cImage" class="form-input" placeholder="https://... or assets/images/categories/xxx.svg" /></div>
+        <div class="form-group"><label class="form-label" data-i18n="ADM_PREVIEW">Preview</label><span id="cImagePreview" class="cat-thumb cat-thumb--preview"></span></div>
+        <button type="submit" class="modal-action-btn"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="ADM_SAVE_CATEGORY">Save Category</span></button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/core.js"></script>
+  <script src="js/locales.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

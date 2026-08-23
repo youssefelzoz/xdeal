@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="X Deal – Cashier POS Interface" />
+  <meta name="theme-color" content="#0A1628" />
+  <title>Cashier POS – X Deal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode_UTF8.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+<div id="cashierApp">
+
+  <!-- ═══════════════════════════════════════════════════════
+       LOGIN SCREEN
+       ═══════════════════════════════════════════════════════ -->
+  <div class="cpos-login-screen" id="cashierLoginScreen" aria-label="Cashier login">
+    <div class="cpos-login-bg">
+      <div class="cpos-login-blob cpos-login-blob--1"></div>
+      <div class="cpos-login-blob cpos-login-blob--2"></div>
+      <div class="cpos-login-blob cpos-login-blob--3"></div>
+    </div>
+    <div class="cpos-login-card">
+      <div class="cpos-login-brand">
+        <span class="brand-x">X</span><span class="brand-deal">Deal</span>
+        <span class="cpos-brand-tag">POS</span>
+      </div>
+      <h1 class="cpos-login-title" data-i18n="CSH_SIGN_IN">Cashier Sign In</h1>
+      <p class="cpos-login-sub" data-i18n="CSH_LOGIN_SUB">Access your vendor's point-of-sale dashboard</p>
+
+      <form class="cpos-login-form" id="cashierLoginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="cposEmail" data-i18n="EMAIL">Email Address</label>
+          <div class="cpos-input-wrap">
+            <i class="fa-solid fa-envelope"></i>
+            <input type="email" id="cposEmail" class="form-input cpos-login-input"
+                   placeholder="cashier@xdeal.com" autocomplete="email" />
+          </div>
+          <p class="cpos-field-err" id="cposEmailErr" aria-live="polite"></p>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cposPassword" data-i18n="PASSWORD">Password</label>
+          <div class="cpos-input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="cposPassword" class="form-input cpos-login-input"
+                   placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="cpos-pass-toggle" id="cposPassToggle" aria-label="Toggle password">
+              <i class="fa-regular fa-eye" id="cposPassToggleIcon"></i>
+            </button>
+          </div>
+          <p class="cpos-field-err" id="cposPassErr" aria-live="polite"></p>
+        </div>
+
+        <button type="submit" class="cpos-login-btn" id="cashierLoginBtn">
+          <span id="cashierLoginBtnText"><i class="fa-solid fa-right-to-bracket"></i> Sign In</span>
+          <span class="cpos-btn-spinner hidden" id="cashierLoginSpinner"><i class="fa-solid fa-spinner fa-spin"></i></span>
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN POS SHELL
+       ═══════════════════════════════════════════════════════ -->
+  <div class="cpos-shell hidden" id="cashierPOSShell">
+
+    <!-- Top Bar (no tab bar) -->
+    <header class="cpos-topbar" id="cposTopbar">
+      <div class="cpos-topbar__left">
+        <div class="cpos-topbar__brand">
+          <span class="brand-x">X</span><span class="brand-deal">Deal</span>
+          <span class="cpos-brand-tag">POS</span>
+        </div>
+        <div class="cpos-topbar__vendor" id="cposVendorChip">
+          <i class="fa-solid fa-store"></i>
+          <span id="cposVendorName">Loading…</span>
+        </div>
+      </div>
+      <nav class="cpos-topbar__nav" aria-label="Views">
+        <button class="cpos-navlink active" data-panel="pos">
+          <i class="fa-solid fa-qrcode"></i><span data-i18n="CSH_NAV_POS">POS</span>
+        </button>
+        <button class="cpos-navlink" data-panel="details">
+          <i class="fa-solid fa-circle-info"></i><span data-i18n="CSH_NAV_DETAILS">Details</span>
+        </button>
+        <button class="cpos-navlink" data-panel="offers">
+          <i class="fa-solid fa-tags"></i><span data-i18n="NAV_OFFERS">Offers</span>
+        </button>
+        <button class="cpos-navlink" data-panel="reports">
+          <i class="fa-solid fa-chart-bar"></i><span data-i18n="REPORTS">Reports</span>
+        </button>
+      </nav>
+      <div class="cpos-topbar__right">
+        <div class="cpos-topbar__time" id="cposTime">--:--</div>
+        <div class="cpos-topbar__cashier">
+          <div class="cpos-cashier-avatar" id="cposCashierAvatar">M</div>
+          <span class="cpos-cashier-name" id="cposCashierName">Cashier</span>
+        </div>
+        <div class="cpos-topbar__menu-wrap">
+          <button class="cpos-menu-btn" id="cposMenuBtn" aria-label="Menu">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+          <div class="cpos-menu-dropdown hidden" id="cposMenuDropdown">
+            <button class="cpos-menu-item" id="cposMenuStore">
+              <i class="fa-solid fa-pen-to-square"></i> <span data-i18n="CSH_STORE_SETTINGS">Store Settings</span>
+            </button>
+            <div class="cpos-menu-divider"></div>
+            <button class="cpos-menu-item cpos-menu-item--danger" id="cposLogoutBtn">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i> <span data-i18n="LOG_OUT">Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content: always POS view -->
+    <main class="cpos-main" role="main">
+      <div class="cpos-container">
+
+      <!-- ══ POS TRANSACTION VIEW (Demo) ══ -->
+      <section class="cpos-panel active" id="panel-pos">
+
+        <!-- Vendor quick stat bar -->
+        <div class="cpos-pos-header" id="cposPosHeader">
+          <div class="cpos-pos-header__info">
+            <div class="cpos-pos-header__icon"><i class="fa-solid fa-store"></i></div>
+            <div>
+              <h2 id="cposPosVendorName">Store</h2>
+              <p id="cposPosVendorMeta">— · Default: <strong id="cposPosDefaultPct">—%</strong> OFF</p>
+            </div>
+          </div>
+          <div class="cpos-pos-header__stats">
+            <div class="cpos-pos-hstat">
+              <span class="cpos-pos-hstat__val" id="cposPosToday">0</span>
+              <span class="cpos-pos-hstat__lbl" data-i18n="CSH_LBL_TODAY">Today</span>
+            </div>
+            <div class="cpos-pos-hstat">
+              <span class="cpos-pos-hstat__val" id="cposPosCustomers">0</span>
+              <span class="cpos-pos-hstat__lbl" data-i18n="CSH_LBL_CUSTOMERS">Customers</span>
+            </div>
+            <div class="cpos-pos-hstat">
+              <span class="cpos-pos-hstat__val" id="cposPosSaved">EGP 0</span>
+              <span class="cpos-pos-hstat__lbl" data-i18n="CSH_LBL_SAVED">Saved</span>
+            </div>
+            <div class="cpos-pos-hstat" title="Operations fee (EGP 1) + deal commission (4%) collected today">
+              <span class="cpos-pos-hstat__val" id="cposPosRevenue">EGP 0</span>
+              <span class="cpos-pos-hstat__lbl" data-i18n="CSH_LBL_REVENUE_TODAY">Revenue Today</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cpos-demo-grid">
+
+          <!-- ══ LEFT COLUMN ══ -->
+          <div class="cpos-demo-main">
+
+            <!-- Customer Selection -->
+            <div class="cpos-demo-card">
+              <div class="cpos-demo-card__label"><i class="fa-solid fa-user"></i> <span data-i18n="CSH_LBL_CUSTOMER">Customer</span></div>
+              <div class="cpos-demo-customer">
+                <select class="cpos-demo-select" id="cposDemoCustomer">
+                  <option value="" data-i18n="CSH_SELECT_CUSTOMER">— Select a customer —</option>
+                </select>
+                <div class="cpos-demo-customer__status hidden" id="cposDemoCustStatus">
+                  <span class="cpos-demo-dot cpos-demo-dot--active" id="cposDemoCustDot"></span>
+                  <span id="cposDemoCustName">—</span>
+                  <span class="cpos-demo-customer__meta" id="cposDemoCustMeta">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bill Amount -->
+            <div class="cpos-demo-card cpos-demo-card--bill">
+              <div class="cpos-demo-card__label"><i class="fa-solid fa-receipt"></i> <span data-i18n="CSH_INVOICE_AMOUNT">Invoice Amount</span></div>
+              <div class="cpos-demo-bill">
+                <span class="cpos-demo-currency">EGP</span>
+                <input type="number" id="cposDemoBill" class="cpos-demo-bill__input"
+                       placeholder="0" min="0" step="1" value="" />
+              </div>
+            </div>
+
+            <!-- Discount Ladder -->
+            <div class="cpos-demo-card" id="cposDemoTierCard">
+              <div class="cpos-demo-card__label"><i class="fa-solid fa-stairs"></i> <span data-i18n="CSH_DISCOUNT_TIERS">Discount Tiers</span></div>
+              <div class="cpos-demo-ladder" id="cposDemoLadder">
+                <div class="cpos-demo-ladder__empty" id="cposDemoLadderEmpty">
+                  <i class="fa-solid fa-tag"></i>
+                  <p data-i18n="CSH_ENTER_INVOICE">Enter invoice amount to see applicable discounts</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ══ RIGHT COLUMN ══ -->
+          <div class="cpos-demo-side">
+
+            <!-- Action Buttons -->
+            <div class="cpos-demo-card cpos-demo-card--actions">
+              <div class="cpos-demo-card__label"><i class="fa-solid fa-bolt"></i> <span data-i18n="CSH_ACTIONS">Actions</span></div>
+              <div class="cpos-demo-actions-toolbar">
+                <button class="cpos-demo-action-btn" id="cposDemoQrScanBtn">
+                  <i class="fa-solid fa-camera"></i>
+                  <span data-i18n="CSH_CUSTOMER_QR">Customer QR</span>
+                </button>
+                <button class="cpos-demo-action-btn" id="cposDemoIdSearchBtn">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span data-i18n="CSH_CUSTOMER_ID">Customer ID</span>
+                </button>
+                <button class="cpos-demo-action-btn" id="cposGenQrBtn">
+                  <i class="fa-solid fa-qrcode"></i>
+                  <span data-i18n="CSH_GENERATE_QR">Generate QR</span>
+                </button>
+              </div>
+              <div class="cpos-demo-qr hidden" id="cposQrDisplay">
+                <div class="cpos-demo-qr__inner">
+                  <div id="cposQrCode"></div>
+                  <div class="cpos-demo-qr__info">
+                     <span id="cposQrCodeText">—</span>
+                     <span><span data-i18n="CSH_EXPIRES_IN">Expires in</span> <strong id="cposQrTimer">—</strong></span>
+                  </div>
+                   <button class="cpos-demo-btn cpos-demo-btn--ghost cpos-demo-btn--sm" id="cposQrCancelBtn">
+                     <i class="fa-solid fa-xmark"></i> <span data-i18n="CSH_CANCEL_QR">Cancel QR</span>
+                   </button>
+                </div>
+              </div>
+
+              <!-- Customer QR scan (reads the real customer/offer QR) -->
+              <div class="cpos-demo-qr hidden" id="cposScanDisplay">
+                <div class="cpos-demo-qr__inner">
+                  <div id="cposScanHost" class="cpos-scan-host"></div>
+                  <p class="cpos-scan-status" id="cposScanStatus"></p>
+                  <label class="cpos-demo-btn cpos-demo-btn--ghost cpos-demo-btn--sm cpos-scan-file">
+                    <i class="fa-solid fa-image"></i> مسح من صورة
+                    <input type="file" id="cposScanFile" accept="image/*" hidden>
+                  </label>
+                  <button class="cpos-demo-btn cpos-demo-btn--ghost cpos-demo-btn--sm" id="cposScanCancelBtn">
+                    <i class="fa-solid fa-xmark"></i> إيقاف المسح
+                  </button>
+                  <div id="cposScanResult"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculation Summary -->
+            <div class="cpos-demo-card cpos-demo-card--calc" id="cposDemoCalc">
+              <div class="cpos-demo-card__label"><i class="fa-solid fa-calculator"></i> <span data-i18n="CSH_SUMMARY">Summary</span></div>
+              <div class="cpos-demo-calc">
+                <div class="cpos-demo-calc__empty" id="cposDemoCalcEmpty">
+                  <i class="fa-solid fa-arrow-up"></i>
+                  <p data-i18n="CSH_ENTER_DISCOUNT">Enter invoice amount to see discount</p>
+                </div>
+                <div class="cpos-demo-calc__body hidden" id="cposDemoCalcBody">
+                  <div class="cpos-demo-calc__row">
+                    <span data-i18n="CSH_INVOICE_TOTAL">Invoice Total</span>
+                    <strong id="cposDemoOrig">EGP 0</strong>
+                  </div>
+                  <div class="cpos-demo-calc__row cpos-demo-calc__row--discount">
+                    <span data-i18n="CSH_DISCOUNT">Discount</span>
+                    <strong id="cposDemoDiscPct">0%</strong>
+                  </div>
+                  <div class="cpos-demo-calc__row cpos-demo-calc__row--save">
+                    <span data-i18n="CSH_YOU_SAVE">You Save</span>
+                    <strong id="cposDemoSave">-EGP 0</strong>
+                  </div>
+                  <div class="cpos-demo-calc__divider"></div>
+                  <div class="cpos-demo-calc__row cpos-demo-calc__row--total">
+                    <span data-i18n="CSH_FINAL_TOTAL">Final Total</span>
+                    <strong id="cposDemoFinal">EGP 0</strong>
+                  </div>
+                  <div class="cpos-demo-calc__offer" id="cposDemoOfferName">
+                    <i class="fa-solid fa-tag"></i>
+                    <span id="cposDemoOfferText">Default offer</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="cpos-demo-actions">
+              <button class="cpos-demo-btn cpos-demo-btn--primary" id="cposDemoApply" disabled>
+                <i class="fa-solid fa-circle-check"></i> <span data-i18n="CSH_APPLY_DISCOUNT">Apply Discount</span>
+              </button>
+              <button class="cpos-demo-btn cpos-demo-btn--ghost" id="cposDemoReset">
+                <i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="CSH_RESET">Reset</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ══ DETAILS VIEW ══ -->
+      <section class="cpos-panel" id="panel-details">
+        <div class="cpos-vendor-bar">
+          <div class="cpos-vendor-bar__icon"><i class="fa-solid fa-circle-info"></i></div>
+          <div>
+            <h2 data-i18n="CSH_OFFER_DETAILS">Offer Details</h2>
+            <p data-i18n="CSH_OFFER_DETAILS_SUB">View and edit your store offer information</p>
+          </div>
+        </div>
+
+         <!-- Editable vendor info -->
+         <div class="cpos-detail-card" style="margin-bottom:var(--sp-4)">
+           <div class="cpos-detail-card__head">
+              <span><i class="fa-solid fa-store"></i> <span data-i18n="CSH_STORE_INFO">Store Info</span></span>
+              <button class="cpos-btn cpos-btn--sm cpos-btn--ghost" id="detailEditToggle">
+                <i class="fa-solid fa-pen"></i> <span data-i18n="EDIT">Edit</span>
+              </button>
+           </div>
+           <div class="cpos-detail-card__body">
+              <div class="cpos-detail-field">
+                <label data-i18n="ADM_NAME_EN">Name (English)</label>
+                <span class="cpos-detail-val" id="dvNameEn">—</span>
+                <input class="cpos-detail-input hidden" id="deNameEn" />
+              </div>
+             <div class="cpos-detail-field">
+               <label>اسم المتجر (عربي)</label>
+               <span class="cpos-detail-val" id="dvNameAr">—</span>
+               <input class="cpos-detail-input hidden" id="deNameAr" dir="rtl" />
+             </div>
+              <div class="cpos-detail-field">
+                <label data-i18n="CATEGORY">Category</label>
+                <span class="cpos-detail-val" id="dvCategory">—</span>
+                <select class="cpos-detail-input hidden" id="deCategory">
+                  <option value="supermarkets" data-i18n="SUPERMARKETS">Supermarkets</option>
+                  <option value="cafes" data-i18n="CAFES">Cafes</option>
+                  <option value="restaurants" data-i18n="RESTAURANTS">Restaurants</option>
+                  <option value="services" data-i18n="SERVICES">Services</option>
+                  <option value="fashion" data-i18n="FASHION">Fashion</option>
+                  <option value="electronics" data-i18n="ELECTRONICS">Electronics</option>
+                  <option value="health" data-i18n="CSH_HEALTH_BEAUTY">Health &amp; Beauty</option>
+                  <option value="sports" data-i18n="SPORTS">Sports</option>
+                  <option value="travel" data-i18n="TRAVEL">Travel</option>
+                  <option value="education" data-i18n="EDUCATION">Education</option>
+                </select>
+              </div>
+              <div class="cpos-detail-row">
+                <div class="cpos-detail-field">
+                  <label data-i18n="CSH_PHONE">Phone</label>
+                  <span class="cpos-detail-val" id="dvPhone">—</span>
+                  <input type="tel" class="cpos-detail-input hidden" id="dePhone" />
+                </div>
+                <div class="cpos-detail-field">
+                  <label data-i18n="CSH_WHATSAPP">WhatsApp</label>
+                  <span class="cpos-detail-val" id="dvWhatsapp">—</span>
+                  <input type="tel" class="cpos-detail-input hidden" id="deWhatsapp" />
+                </div>
+              </div>
+              <div class="cpos-detail-field">
+                <label data-i18n="COVER_IMAGE_URL">Cover Image URL</label>
+                <span class="cpos-detail-val" id="dvCover">—</span>
+                <input type="url" class="cpos-detail-input hidden" id="deCover" />
+              </div>
+            </div>
+            <div class="cpos-detail-card__foot hidden" id="detailEditActions">
+              <button class="cpos-btn cpos-btn--primary cpos-btn--sm" id="detailSaveBtn">
+                <i class="fa-solid fa-check"></i> <span data-i18n="SAVE">Save</span>
+              </button>
+              <button class="cpos-btn cpos-btn--ghost cpos-btn--sm" id="detailCancelBtn">
+                <span data-i18n="CANCEL">Cancel</span>
+              </button>
+            </div>
+         </div>
+
+
+        <!-- Stats -->
+        <div class="cpos-detail-grid">
+          <div class="cpos-detail-card">
+            <div class="cpos-detail-card__head"><i class="fa-solid fa-percent"></i> <span data-i18n="CSH_CURRENT_OFFER">Current Offer</span></div>
+            <div class="cpos-detail-card__body">
+              <h3 id="dStatDiscount">—%</h3>
+              <p data-i18n="CSH_OFF_EVERY_PURCHASE">OFF every purchase</p>
+            </div>
+          </div>
+          <div class="cpos-detail-card">
+            <div class="cpos-detail-card__head"><i class="fa-solid fa-sack-dollar"></i> <span data-i18n="TOTAL_SAVED">Total Saved</span></div>
+            <div class="cpos-detail-card__body">
+              <h3 id="dStatSaved">EGP 0</h3>
+              <p data-i18n="CSH_ACROSS_CUSTOMERS">Across all customers</p>
+            </div>
+          </div>
+          <div class="cpos-detail-card">
+            <div class="cpos-detail-card__head"><i class="fa-solid fa-users"></i> <span data-i18n="CSH_CUSTOMERS_SERVED">Customers Served</span></div>
+            <div class="cpos-detail-card__body">
+              <h3 id="dStatServed">0</h3>
+              <p data-i18n="CSH_USING_OFFER">Using this offer</p>
+            </div>
+          </div>
+          <div class="cpos-detail-card">
+            <div class="cpos-detail-card__head"><i class="fa-solid fa-calendar"></i> <span data-i18n="VALID_UNTIL">Valid Until</span></div>
+            <div class="cpos-detail-card__body">
+              <h3 id="dStatValid">—</h3>
+              <p data-i18n="CSH_OFFER_PERIOD">Offer period</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="cpos-detail-card cpos-detail-card--full" style="margin-top:var(--sp-4)">
+          <div class="cpos-detail-card__head">
+            <i class="fa-solid fa-file-lines"></i> <span data-i18n="CSH_OFFER_TERMS">Offer Terms</span>
+          </div>
+          <div class="cpos-detail-card__body">
+            <p class="cpos-detail-val" id="dvTerms">—</p>
+            <textarea class="cpos-detail-input hidden" id="deTerms" rows="3" style="width:100%"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ OFFERS VIEW ══ -->
+      <section class="cpos-panel" id="panel-offers">
+        <div class="cpos-vendor-bar">
+          <div class="cpos-vendor-bar__icon"><i class="fa-solid fa-tags"></i></div>
+          <div>
+            <h2 data-i18n="CSH_AVAILABLE_OFFERS">Available Offers</h2>
+            <p data-i18n="CSH_AVAILABLE_OFFERS_SUB">Manage and add special offers for your customers</p>
+          </div>
+        </div>
+
+        <div class="cpos-offers-toolbar">
+          <button class="cpos-btn cpos-btn--primary" id="cposAddOfferBtn">
+            <i class="fa-solid fa-plus"></i> <span data-i18n="CSH_NEW_OFFER">New Offer</span>
+          </button>
+        </div>
+
+        <div class="cpos-offers-list" id="cposOffersList">
+          <div class="cpos-offer-empty">
+            <i class="fa-solid fa-tags"></i>
+            <p data-i18n="CSH_NO_OFFERS">No special offers yet. Create your first one!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ REPORTS VIEW ══ -->
+      <section class="cpos-panel" id="panel-reports">
+        <div class="cpos-vendor-bar">
+          <div class="cpos-vendor-bar__icon"><i class="fa-solid fa-chart-bar"></i></div>
+          <div>
+            <h2 data-i18n="REPORTS">Reports</h2>
+            <p data-i18n="CSH_REPORTS_SUB">View store performance and recent transactions</p>
+          </div>
+        </div>
+        <div class="cpos-range-toolbar">
+          <label class="cpos-range-field">
+            <span data-i18n="CSH_FROM">From</span>
+            <input type="date" id="reportFrom" />
+          </label>
+          <label class="cpos-range-field">
+            <span data-i18n="CSH_TO">To</span>
+            <input type="date" id="reportTo" />
+          </label>
+          <button type="button" class="cpos-btn cpos-btn--ghost" id="reportRangeClear"><span data-i18n="CSH_RESET">Reset</span></button>
+        </div>
+        <div class="cpos-report-grid" id="cposReportGrid">
+          <div class="cpos-report-card cpos-skeleton" id="rcard-today">
+            <div class="cpos-report-card__icon"><i class="fa-solid fa-calendar-day"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-today">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_LBL_TODAY">Today</p>
+            </div>
+          </div>
+          <div class="cpos-report-card cpos-skeleton" id="rcard-unique">
+            <div class="cpos-report-card__icon cpos-report-card__icon--teal"><i class="fa-solid fa-users"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-unique">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_LBL_CUSTOMERS">Customers</p>
+            </div>
+          </div>
+          <div class="cpos-report-card cpos-skeleton" id="rcard-savings">
+            <div class="cpos-report-card__icon cpos-report-card__icon--green"><i class="fa-solid fa-sack-dollar"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-savings">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="TOTAL_SAVED">Total Saved</p>
+            </div>
+          </div>
+          <div class="cpos-report-card cpos-skeleton" id="rcard-total">
+            <div class="cpos-report-card__icon cpos-report-card__icon--amber"><i class="fa-solid fa-receipt"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-total">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_LBL_ALL_TIME">All Time</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cpos-revenue-panel">
+          <div class="cpos-revenue-panel__head">
+            <i class="fa-solid fa-chart-line"></i> <span data-i18n="CSH_REVENUE_PLAN">Revenue Plan — Live</span>
+            <span class="cpos-revenue-panel__live" data-i18n="CSH_LIVE">Live</span>
+          </div>
+          <div class="cpos-report-grid" id="cposRevenueGrid">
+            <div class="cpos-report-card cpos-skeleton" id="rcard-fees">
+              <div class="cpos-report-card__icon cpos-report-card__icon--teal"><i class="fa-solid fa-bolt"></i></div>
+              <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-fees">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_OPS_FEE">Operations Fee (EGP 1)</p>
+            </div>
+          </div>
+          <div class="cpos-report-card cpos-skeleton" id="rcard-deals">
+            <div class="cpos-report-card__icon cpos-report-card__icon--amber"><i class="fa-solid fa-handshake"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-deals">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_DEAL_COMM">Deal Commissions (4%)</p>
+            </div>
+          </div>
+          <div class="cpos-report-card cpos-skeleton" id="rcard-rev-today">
+            <div class="cpos-report-card__icon cpos-report-card__icon--green"><i class="fa-solid fa-coins"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-rev-today">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_REV_PERIOD">Revenue (selected period)</p>
+            </div>
+          </div>
+          <div class="cpos-report-card cpos-skeleton" id="rcard-rev-all">
+            <div class="cpos-report-card__icon"><i class="fa-solid fa-calculator"></i></div>
+            <div class="cpos-report-card__body">
+              <p class="cpos-report-card__val" id="rval-rev-all">—</p>
+              <p class="cpos-report-card__lbl" data-i18n="CSH_REV_ALL_TIME">Revenue All Time</p>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="cpos-recent-panel">
+          <h3 style="font-size:28px;font-weight:700;padding:var(--sp-4) var(--sp-4) 0;margin:0" data-i18n="CSH_RECENT_TXN">Recent Transactions</h3>
+          <div class="cpos-txn-list" id="cposTxnList">
+            <div class="cpos-txn-skeleton"></div>
+            <div class="cpos-txn-skeleton"></div>
+            <div class="cpos-txn-skeleton"></div>
+          </div>
+        </div>
+      </section>
+
+      </div><!-- /cpos-container -->
+
+      <!-- ══ STORE SETTINGS MODAL ══ -->
+      <div class="cpos-modal-overlay hidden" id="modalStore">
+        <div class="cpos-modal">
+          <div class="cpos-modal-header">
+            <div class="cpos-modal-title"><i class="fa-solid fa-pen-to-square"></i> <span data-i18n="CSH_STORE_SETTINGS">Store Settings</span></div>
+            <button class="cpos-modal-close" id="cposCloseStore"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="cpos-modal-body">
+            <div class="cpos-store-section">
+              <h3 data-i18n="CSH_BASIC_INFO">Basic Info</h3>
+              <div class="cpos-field">
+                <label class="form-label" data-i18n="ADM_NAME_EN">Name (English)</label>
+                <input type="text" id="sName_en" class="form-input" />
+              </div>
+              <div class="cpos-field">
+                <label class="form-label">اسم المتجر (عربي)</label>
+                <input type="text" id="sName_ar" class="form-input" dir="rtl" />
+              </div>
+              <div class="cpos-row">
+                <div class="cpos-field">
+                  <label class="form-label" data-i18n="CATEGORY">Category</label>
+                  <select id="sCategory" class="form-input">
+                    <option value="supermarkets" data-i18n="SUPERMARKETS">Supermarkets</option>
+                    <option value="cafes" data-i18n="CAFES">Cafes</option>
+                    <option value="restaurants" data-i18n="RESTAURANTS">Restaurants</option>
+                    <option value="services" data-i18n="SERVICES">Services</option>
+                    <option value="fashion" data-i18n="FASHION">Fashion</option>
+                    <option value="electronics" data-i18n="ELECTRONICS">Electronics</option>
+                    <option value="health" data-i18n="CSH_HEALTH_BEAUTY">Health &amp; Beauty</option>
+                    <option value="sports" data-i18n="SPORTS">Sports</option>
+                    <option value="travel" data-i18n="TRAVEL">Travel</option>
+                    <option value="education" data-i18n="EDUCATION">Education</option>
+                  </select>
+                </div>
+                <div class="cpos-field">
+                  <label class="form-label" data-i18n="CSH_PHONE">Phone</label>
+                  <input type="tel" id="sPhone" class="form-input" placeholder="01..." />
+                </div>
+              </div>
+              <div class="cpos-field">
+                <label class="form-label" data-i18n="CSH_WHATSAPP_OPT">WhatsApp (optional)</label>
+                <input type="tel" id="sWhatsapp" class="form-input" placeholder="01..." />
+              </div>
+              <div class="cpos-field">
+                <label class="form-label" data-i18n="COVER_IMAGE_URL">Cover Image URL</label>
+                <input type="url" id="sCover" class="form-input" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="cpos-store-section" style="margin-top:var(--sp-4)">
+              <h3 data-i18n="CSH_BRANCH_INFO">Branch Info</h3>
+              <div class="cpos-row">
+                <div class="cpos-field">
+                  <label class="form-label" data-i18n="CSH_BRANCH_NAME">Branch Name</label>
+                  <input type="text" id="sBranchName" class="form-input" placeholder="Main Branch" data-i18n="CSH_MAIN_BRANCH" />
+                </div>
+                <div class="cpos-field">
+                  <label class="form-label" data-i18n="CSH_BRANCH_PHONE">Branch Phone</label>
+                  <input type="tel" id="sBranchPhone" class="form-input" placeholder="Phone" data-i18n="CSH_PHONE_PH" />
+                </div>
+              </div>
+              <div class="cpos-row">
+                <div class="cpos-field">
+                  <label class="form-label" data-i18n="CSH_ADDRESS">Address</label>
+                  <input type="text" id="sBranchAddress" class="form-input" placeholder="Full address" data-i18n="CSH_ADDRESS_PH" />
+                </div>
+                <div class="cpos-field">
+                  <label class="form-label" data-i18n="CSH_WORKING_HOURS">Working Hours</label>
+                  <input type="text" id="sBranchHours" class="form-input" placeholder="e.g. 9 AM - 10 PM" data-i18n="CSH_HOURS_PH" />
+                </div>
+              </div>
+              <div class="cpos-field">
+                <label class="form-label" data-i18n="CSH_LOCATION_LINK">Location Link (optional)</label>
+                <input type="url" id="sBranchLocation" class="form-input" placeholder="https://maps.google.com/..." />
+              </div>
+            </div>
+            <div class="cpos-store-section" style="margin-top:var(--sp-4)">
+              <h3 data-i18n="TERMS_CONDITIONS">Terms &amp; Conditions</h3>
+              <p style="font-size:.75rem;color:var(--color-text-muted);margin-bottom:var(--sp-2)" data-i18n="CSH_ENTER_EACH_LINE">Enter each point on a new line</p>
+              <textarea id="sTerms" class="form-input" rows="5" placeholder="• Valid on dine-in only.&#10;• Minimum spend 100 EGP." data-i18n="CSH_TERMS_PH"></textarea>
+            </div>
+            <div style="padding:var(--sp-3);background:var(--color-surface-alt);border-radius:var(--r-md);margin-top:var(--sp-4);border:1px dashed var(--color-border);font-size:.8rem;color:var(--color-text-secondary);text-align:center">
+              <i class="fa-solid fa-circle-info"></i> <span data-i18n="CSH_STORE_INFO_NOTE">This section manages general store info. Use the <strong>Offers</strong> page to manage specific discounts.</span>
+            </div>
+          </div>
+          <div class="cpos-modal-actions" style="display:flex; gap:var(--sp-2); justify-content:flex-end; padding:var(--sp-4); border-top:1px solid var(--color-border); background:var(--color-surface-alt)">
+            <button class="cpos-btn cpos-btn--ghost" id="cposCancelStore"><span data-i18n="CANCEL">Cancel</span></button>
+            <button class="cpos-btn cpos-btn--primary" id="sSaveInfoBtn"><span data-i18n="CSH_SAVE_ALL">Save All Changes</span></button>
+          </div>
+        </div>
+      </div>
+
+
+    </main>
+    <!-- Bottom navigation for mobile -->
+    <nav class="cpos-bottom-nav" id="cposBottomNav" role="navigation" aria-label="Main navigation">
+      <button class="cpos-bottom-item active" data-panel="pos">
+        <i class="fa-solid fa-qrcode"></i><span data-i18n="CSH_NAV_POS">POS</span>
+      </button>
+      <button class="cpos-bottom-item" data-panel="details">
+        <i class="fa-solid fa-circle-info"></i><span data-i18n="CSH_NAV_DETAILS">Details</span>
+      </button>
+      <button class="cpos-bottom-item" data-panel="offers">
+        <i class="fa-solid fa-tags"></i><span data-i18n="NAV_OFFERS">Offers</span>
+      </button>
+      <button class="cpos-bottom-item" data-panel="reports">
+        <i class="fa-solid fa-chart-bar"></i><span data-i18n="REPORTS">Reports</span>
+      </button>
+    </nav>
+  </div><!-- /cpos-shell -->
+
+
+  <!-- ══ MANUAL LOOKUP MODAL ══ -->
+  <div class="cpos-modal-overlay" id="manualLookupModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="cpos-modal">
+      <div class="modal-handle"></div>
+      <div class="cpos-modal-header">
+        <h2><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="CSH_SEARCH_CUSTOMER">Search Customer</span></h2>
+        <button class="cpos-modal-close" id="closeManualLookup"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cpos-modal-body">
+        <div class="cpos-search-row">
+          <input type="text" id="manualLookupInput" class="form-input" placeholder="Email or Member ID…" data-i18n="CSH_SEARCH_PH" />
+          <button class="cpos-btn cpos-btn--primary" id="manualLookupBtn"><span data-i18n="CSH_SEARCH">Search</span></button>
+        </div>
+        <p style="font-size:.75rem;color:var(--color-text-muted);margin-top:var(--sp-1)" data-i18n="CSH_DEMO_HINT">Demo: <code>ahmed@example.com</code> (active) or <code>sara@example.com</code> (expired)</p>
+        <div class="hidden" id="manualLookupResult">
+          <div class="cpos-mcard">
+            <div class="cpos-mcard__top">
+              <div class="cpos-mcard__avatar" id="manualAvatar">A</div>
+              <div>
+                <h4 id="manualName">—</h4>
+                <p id="manualEmail">—</p>
+              </div>
+              <span class="cpos-badge" id="manualBadge">—</span>
+            </div>
+              <div class="cpos-mcard__stats">
+                <div><span class="cpos-mcard__lbl" data-i18n="CSH_LBL_SAVED">Saved</span><strong id="manualSaved">—</strong></div>
+                <div><span class="cpos-mcard__lbl" data-i18n="PRO_VISITS">Visits</span><strong id="manualVisits">—</strong></div>
+                <div><span class="cpos-mcard__lbl" data-i18n="CSH_EXPIRES">Expires</span><strong id="manualExpiry">—</strong></div>
+              </div>
+              <div class="cpos-mcard__discount">
+                <span class="cpos-badge cpos-badge--sm"><span id="manualPct">—</span>% OFF</span>
+                <div>
+                  <span><span data-i18n="CSH_ORIGINAL">Original</span> <strong id="manualOriginal">—</strong></span>
+                  <span><span data-i18n="CSH_SAVE_LBL">Save</span> <strong class="cpos-green" id="manualSave">—</strong></span>
+                </div>
+              </div>
+              <button class="cpos-btn cpos-btn--primary cpos-btn--full" id="manualLookupApply">
+                <i class="fa-solid fa-circle-check"></i> <span data-i18n="CSH_APPLY_DISCOUNT">Apply Discount</span>
+              </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GUEST CHECKOUT MODAL ══ -->
+  <div class="cpos-modal-overlay" id="guestModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="cpos-modal">
+      <div class="modal-handle"></div>
+      <div class="cpos-modal-header">
+        <h2><i class="fa-solid fa-user-plus"></i> <span data-i18n="CSH_GUEST_CHECKOUT">Guest Checkout</span></h2>
+        <button class="cpos-modal-close" id="closeGuestModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cpos-modal-body">
+        <form id="guestCheckoutForm">
+          <div class="cpos-field">
+            <label class="form-label" data-i18n="CSH_NAME_OPT">Name (optional)</label>
+            <input type="text" id="guestName" class="form-input" placeholder="Guest" data-i18n="CSH_GUEST_PH" />
+          </div>
+          <div class="cpos-field">
+            <label class="form-label" data-i18n="CSH_PHONE_OPT">Phone (optional)</label>
+            <input type="tel" id="guestPhone" class="form-input" placeholder="010…" />
+          </div>
+          <div class="cpos-offer-preview">
+            <i class="fa-solid fa-tag"></i>
+            <div>
+              <p id="guestOfferVendor">—</p>
+              <p id="guestOfferDetail">—</p>
+            </div>
+          </div>
+          <button type="submit" class="cpos-btn cpos-btn--primary cpos-btn--full">
+            <i class="fa-solid fa-circle-check"></i> <span data-i18n="CSH_APPLY_DISCOUNT">Apply Discount</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RECEIPT MODAL ══ -->
+  <div class="cpos-modal-overlay" id="receiptModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="cpos-modal cpos-modal--receipt">
+      <div class="modal-handle"></div>
+      <div class="cpos-modal-header">
+        <h2><i class="fa-solid fa-receipt"></i> <span data-i18n="CSH_RECEIPT">Receipt</span></h2>
+        <button class="cpos-modal-close" id="closeReceiptModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cpos-modal-body">
+        <div class="cpos-receipt" id="cposReceiptContent"></div>
+        <div class="cpos-receipt-actions">
+          <button class="cpos-btn cpos-btn--outline" id="receiptPrintBtn"><i class="fa-solid fa-print"></i> <span data-i18n="CSH_PRINT">Print</span></button>
+          <button class="cpos-btn cpos-btn--outline" id="receiptPdfBtn"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="CSH_PDF">PDF</span></button>
+          <button class="cpos-btn cpos-btn--primary" id="receiptNewBtn"><i class="fa-solid fa-plus"></i> <span data-i18n="CSH_NEW">New</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QR OFFER SELECTION MODAL (customer scan simulation) ══ -->
+  <div class="cpos-modal-overlay" id="qrOfferModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="cpos-modal">
+      <div class="modal-handle"></div>
+      <div class="cpos-modal-header">
+        <h2><i class="fa-solid fa-tag"></i> <span data-i18n="CSH_CHOOSE_OFFER">Choose Your Offer</span></h2>
+        <button class="cpos-modal-close" id="closeQrOfferModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cpos-modal-body" id="qrOfferList">
+        <p style="font-size:var(--font-sm);color:var(--color-text-muted);margin-bottom:var(--sp-3)"><span data-i18n="CSH_AVAIL_OFFERS_FROM">Available offers from</span> <strong id="qrOfferVendorName">—</strong><span data-i18n="CSH_SELECT_TO_APPLY">. Select one to apply:</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ NEW OFFER MODAL ══ -->
+  <div class="cpos-modal-overlay" id="newOfferModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="cpos-modal">
+      <div class="modal-handle"></div>
+      <div class="cpos-modal-header">
+        <h2 id="noModalTitle"><i class="fa-solid fa-tag"></i> New Offer</h2>
+        <button class="cpos-modal-close" id="closeNewOfferModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="newOfferForm" class="cpos-modal-body" novalidate>
+        <input type="hidden" id="editOfferId" />
+        <div class="cpos-field">
+          <label class="form-label">عنوان العرض</label>
+          <input type="text" id="noTitle" class="form-input" placeholder="مثال: عرض الصيف" required />
+        </div>
+        <div class="cpos-field">
+          <label class="form-label">صورة العرض (رابط URL)</label>
+          <input type="url" id="noImage" class="form-input" placeholder="https://example.com/offer.jpg" />
+        </div>
+        <div class="cpos-field">
+          <label class="form-label">نوع الخصم</label>
+          <div class="cpos-type-toggle">
+            <label class="cpos-type-option active" data-type="bill">
+              <input type="radio" name="offerType" value="bill" checked hidden />
+              <i class="fa-solid fa-receipt"></i> على الفاتورة
+            </label>
+            <label class="cpos-type-option" data-type="item">
+              <input type="radio" name="offerType" value="item" hidden />
+              <i class="fa-solid fa-burger"></i> على منتج
+            </label>
+          </div>
+        </div>
+        <div class="cpos-field" id="noItemPriceField" style="display:none;">
+          <label class="form-label">سعر المنتج (قبل الخصم)</label>
+          <input type="number" id="noItemPrice" class="form-input" placeholder="مثال: 150" min="1" />
+        </div>
+        <div class="cpos-field" id="noItemDiscField" style="display:none;">
+          <label class="form-label">نسبة الخصم %</label>
+          <input type="number" id="noItemDisc" class="form-input" placeholder="مثال: 20" min="1" max="99" />
+        </div>
+        <div class="cpos-field" id="noTiersField">
+          <label class="form-label">مستويات الخصم على الفاتورة</label>
+          <div id="noBillTiers" class="cpos-tiers-list">
+          </div>
+          <button type="button" class="cpos-btn cpos-btn--ghost cpos-btn--sm" id="addBillTier" style="margin-top:var(--sp-2)">
+            <i class="fa-solid fa-plus"></i> إضافة مستوى
+          </button>
+        </div>
+        <div id="noBranchesWrap" style="display:none;">
+          <label class="form-label" style="display:block;margin-bottom:var(--sp-2);font-size:var(--font-xs);font-weight:600;color:var(--color-text-secondary);">الفروع المطبقة <span style="color:var(--color-danger);">*</span></label>
+          <div id="noBranchesList" class="cpos-branch-checkboxes"></div>
+        </div>
+        <div class="cpos-field">
+          <label class="form-label">الحالة</label>
+          <select id="noStatus" class="form-input">
+            <option value="active">نشط</option>
+            <option value="inactive">غير نشط</option>
+          </select>
+        </div>
+        <div class="cpos-field">
+          <label class="form-label">الشروط والأحكام</label>
+          <textarea id="noTerms" class="form-input" rows="2" placeholder="شروط اختيارية…"></textarea>
+        </div>
+        <div class="cpos-row">
+          <div class="cpos-field">
+            <label class="form-label">تاريخ البداية</label>
+            <input type="date" id="noStart" class="form-input" />
+          </div>
+          <div class="cpos-field">
+            <label class="form-label">تاريخ النهاية</label>
+            <input type="date" id="noEnd" class="form-input" />
+          </div>
+        </div>
+        <button type="submit" class="cpos-btn cpos-btn--primary cpos-btn--full" id="noSubmitBtn">
+          <i class="fa-solid fa-check"></i> إنشاء العرض
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+</div><!-- /cashierApp -->
+
+<script src="js/core.js"></script>
+<script src="js/emvqr.js"></script>
+  <script src="js/locales.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/cashier.js"></script>
+</body>
+</html>

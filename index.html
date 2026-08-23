@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="X Deal – Exclusive savings and discount platform. Subscribe and unlock premium deals from top vendors across Egypt." />
+  <meta name="theme-color" content="#0A1628" />
+  <title>X Deal – Exclusive Savings Platform</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Status bar (mobile only) -->
+  <div class="status-bar" aria-hidden="true">
+    <span class="status-time" id="statusTime">12:00</span>
+    <div class="status-icons">
+      <i class="fa-solid fa-signal"></i>
+      <i class="fa-solid fa-wifi"></i>
+      <i class="fa-solid fa-battery-full"></i>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div id="mainShell" class="main-shell" aria-label="X Deal Application">
+
+    <div id="navTop"></div>
+
+    <main id="viewsContainer" role="main">
+
+      <!-- HOME DASHBOARD -->
+      <section id="view-home" class="view active" aria-label="Home Dashboard">
+
+        <!-- HERO HEADER -->
+        <div class="home-hero">
+          <div class="home-hero__bg"></div>
+          <div class="home-hero__inner">
+            <div class="home-hero__left">
+              <div class="home-hero__avatar" id="heroAvatar" aria-label="User avatar">
+                <span>A</span>
+              </div>
+              <div class="home-hero__text">
+                <p class="home-hero__greeting" id="heroGreeting" data-i18n="GOOD_EVENING">Good evening,</p>
+                <h1 class="home-hero__name" id="heroUsername">Ahmed</h1>
+              </div>
+            </div>
+            <div class="home-hero__actions">
+              <button class="hero-btn hero-btn--qr" id="showQrBtn" aria-label="Show my QR code">
+                <i class="fa-solid fa-qrcode"></i>
+                <span data-i18n="NAV_QR">My QR</span>
+              </button>
+              <button class="hero-btn hero-btn--notif" id="notifBtn" aria-label="Notifications">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notif-dot" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </div><!-- /home-hero -->
+
+        <!-- SUBSCRIPTION NOTICE -->
+        <div class="sub-expiry-notice" id="subExpiryNotice" role="status" aria-live="polite"></div>
+
+        <!-- DASHBOARD GRID -->
+        <div class="dash-grid">
+
+          <!-- Stats row -->
+          <div class="dash-full">
+            <div class="dash-stats stagger" id="dashStats">
+              <div class="stat-card stat-card--saved animate-fade-in">
+                <div class="stat-card__icon"><i class="fa-solid fa-wallet"></i></div>
+                <div class="stat-card__info">
+                  <span class="stat-card__value" id="statTotalSaved">EGP 0</span>
+                  <span class="stat-card__label" data-i18n="TOTAL_SAVED">Total Saved</span>
+                </div>
+              </div>
+              <div class="stat-card stat-card--month animate-fade-in">
+                <div class="stat-card__icon"><i class="fa-solid fa-calendar"></i></div>
+                <div class="stat-card__info">
+                  <span class="stat-card__value" id="statThisMonth">EGP 0</span>
+                  <span class="stat-card__label" data-i18n="THIS_MONTH">This Month</span>
+                </div>
+              </div>
+              <div class="stat-card stat-card--referrals animate-fade-in">
+                <div class="stat-card__icon"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-card__info">
+                  <span class="stat-card__value" id="statReferrals">0</span>
+                  <span class="stat-card__label" data-i18n="REFERRALS">Referrals</span>
+                </div>
+              </div>
+              <div class="stat-card stat-card--earned animate-fade-in">
+                <div class="stat-card__icon"><i class="fa-solid fa-gift"></i></div>
+                <div class="stat-card__info">
+                  <span class="stat-card__value" id="statEarned">EGP 0</span>
+                  <span class="stat-card__label" data-i18n="EARNED">Earned</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Referral Slide-to-Action (mobile) -->
+          <div class="dash-full">
+            <div class="ref-slider" id="refBanner" data-href="referral.html">
+              <div class="ref-slider__bg" aria-hidden="true"></div>
+
+              <div class="ref-slider__header">
+                <div class="ref-slider__icon" aria-hidden="true">
+                  <i class="fa-solid fa-gift"></i>
+                </div>
+                <div class="ref-slider__text">
+                  <strong class="ref-slider__title" data-i18n="EARN_EGP_100">Earn EGP 100</strong>
+                  <span class="ref-slider__sub" data-i18n="FOR_EVERY_FRIEND_WHO_SUBSCRIBES">for every friend who subscribes through your referral code</span>
+                </div>
+              </div>
+
+              <div class="ref-slider__track-wrap">
+                <div class="ref-slider__track" id="refSliderTrack">
+                  <div class="ref-slider__fill" id="refSliderFill" aria-hidden="true"></div>
+                  <span class="ref-slider__hint" id="refSliderHint" data-i18n="SLIDE_TO_VIEW_REFERRAL">Slide to view referral</span>
+
+                  <button
+                    type="button"
+                    class="ref-slider__thumb"
+                    id="refSliderThumb"
+                    role="slider"
+                    aria-label="Slide to referral page"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-orientation="horizontal"
+                    aria-describedby="refSliderHint"
+                  >
+                    <span class="ref-slider__thumb-icon ref-slider__thumb-icon--arrow" aria-hidden="true">
+                      <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                    <span class="ref-slider__thumb-icon ref-slider__thumb-icon--check" aria-hidden="true">
+                      <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span class="ref-slider__spinner" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Offers Carousel (Swiper) -->
+          <div class="dash-full">
+            <div class="carousel-header">
+              <h2 class="dash-section__title" data-i18n="TOP_OFFERS">Top Offers</h2>
+              <a href="offers.html" class="dash-section__link" data-i18n="SEE_ALL">See All</a>
+            </div>
+            <div class="swiper offers-swiper" aria-label="Top vendor offers">
+              <div class="swiper-wrapper" id="offersScroll"></div>
+              <div class="swiper-pagination offers-pagination"></div>
+              <button class="swiper-button-prev offers-prev" aria-label="Previous offer"><i class="fa-solid fa-chevron-left"></i></button>
+              <button class="swiper-button-next offers-next" aria-label="Next offer"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+
+          <!-- Membership Card -->
+          <div class="dash-full">
+            <div class="memb-card" id="membershipSection">
+              <div class="memb-card__top">
+                <div class="memb-card__icon"><i class="fa-solid fa-crown"></i></div>
+                <div class="memb-card__info">
+                  <span class="memb-card__plan" id="membPlan" data-i18n="PREMIUM_MEMBER">Premium Member</span>
+                  <span class="memb-card__days" id="membDays">24 days remaining</span>
+                </div>
+                <a href="profile.html" class="dash-section__link" data-i18n="MANAGE" style="margin-left:auto">Manage</a>
+              </div>
+              <div class="memb-card__bar">
+                <div class="memb-card__bar-fill" id="membBarFill" style="width:0%"></div>
+              </div>
+              <p class="memb-card__status" id="membStatus">
+                <i class="fa-solid fa-circle-check"></i>
+                <span data-i18n="ACTIVE">Active</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Categories Ticker Slider -->
+          <div class="dash-full">
+            <div class="carousel-header">
+              <h2 class="dash-section__title" data-i18n="CATEGORIES">Categories</h2>
+            </div>
+            <div class="cat-ticker-wrap" aria-label="Vendor categories">
+              <div class="cat-ticker" id="catTicker" role="list"></div>
+            </div>
+          </div>
+
+          <!-- Popular This Week -->
+          <div class="dash-full">
+            <section class="dash-section" aria-label="Popular this week">
+              <div class="dash-section__header">
+                <h2 class="dash-section__title" data-i18n="POPULAR_THIS_WEEK">Popular This Week</h2>
+              </div>
+              <div class="pop-list" id="popularThisWeekList">
+              </div>
+            </section>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="dash-full">
+            <section class="dash-section" aria-label="Recent activity">
+              <div class="dash-section__header">
+                <h2 class="dash-section__title" data-i18n="RECENT_ACTIVITY">Recent Activity</h2>
+                <span class="dash-section__badge" id="activityBadge">3 items</span>
+              </div>
+              <div class="activity-list" id="homeActivityList" role="list"></div>
+            </section>
+          </div>
+
+        </div><!-- /dash-grid -->
+
+        <div class="bottom-spacer"></div>
+      </section><!-- /view-home -->
+
+    </main><!-- /viewsContainer -->
+
+    <div id="navBottom"></div>
+    <div id="navFooter"></div>
+
+  </div><!-- /mainShell -->
+
+
+  <!-- QR MODAL -->
+  <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true"
+       aria-label="Your QR Code" aria-hidden="true">
+    <div class="modal" id="qrModalContent">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <p class="modal-subtitle" data-i18n="PRESENT_TO_CASHIER">Present to cashier</p>
+          <h2 class="modal-title" data-i18n="YOUR_DISCOUNT_QR">Your Discount QR</h2>
+        </div>
+        <button class="modal-close-btn" id="closeQrModal" aria-label="Close QR modal">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- QR Display -->
+      <div class="qr-display" id="qrActiveDisplay" aria-label="Active QR code">
+        <div class="qr-frame">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="qr-svg" aria-hidden="true">
+            <rect x="10" y="10" width="60" height="60" rx="6" fill="#0A1628"/>
+            <rect x="18" y="18" width="44" height="44" rx="4" fill="white"/>
+            <rect x="26" y="26" width="28" height="28" rx="2" fill="#0A1628"/>
+            <rect x="130" y="10" width="60" height="60" rx="6" fill="#0A1628"/>
+            <rect x="138" y="18" width="44" height="44" rx="4" fill="white"/>
+            <rect x="146" y="26" width="28" height="28" rx="2" fill="#0A1628"/>
+            <rect x="10" y="130" width="60" height="60" rx="6" fill="#0A1628"/>
+            <rect x="18" y="138" width="44" height="44" rx="4" fill="white"/>
+            <rect x="26" y="146" width="28" height="28" rx="2" fill="#0A1628"/>
+            <rect x="80" y="10" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="10" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="10" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="20" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="30" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="30" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="40" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="40" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="60" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="60" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="10" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="30" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="50" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="70" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="130" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="150" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="20" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="40" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="120" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="160" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="10" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="30" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="140" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="20" y="110" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="120" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="140" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="160" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="150" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="150" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="130" y="150" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="160" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="160" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="160" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="170" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="150" y="170" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="82" y="82" width="36" height="36" rx="6" fill="white"/>
+            <text x="100" y="107" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif"
+                  font-size="18" font-weight="800" fill="#0A1628">X</text>
+          </svg>
+          <div class="scan-beam" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--tl" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--tr" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--bl" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--br" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- QR Expired State -->
+      <div class="qr-expired-display hidden" id="qrExpiredDisplay" aria-live="polite">
+        <div class="qr-expired-icon" aria-hidden="true"><i class="fa-solid fa-ban"></i></div>
+        <h3 class="qr-expired-title" data-i18n="SUBSCRIPTION_EXPIRED">Subscription Expired</h3>
+        <p class="qr-expired-sub" data-i18n="SUB_ENDED_RENEW">Your subscription has ended. Renew now to continue enjoying exclusive discounts.</p>
+        <button class="modal-action-btn modal-action-btn--danger" id="renewSubBtn" aria-label="Renew subscription" data-i18n="RENEW_SUBSCRIPTION">Renew Subscription</button>
+      </div>
+
+      <!-- User Info -->
+      <div class="qr-user-info" id="qrUserInfo">
+        <p class="qr-user-name" id="qrUserName">Ahmed Hassan</p>
+        <p class="qr-user-id"><span data-i18n="MEMBER_ID">Member ID:</span> <strong id="qrMemberId">XD-2024-001</strong></p>
+      </div>
+
+      <!-- Validity Row -->
+      <div class="qr-discount-row" id="qrValidityRow">
+        <div class="qr-discount-badge">
+          <i class="fa-solid fa-tag" aria-hidden="true"></i>
+          <span data-i18n="QR_DISCOUNT_BADGE">Up to <strong>40% OFF</strong> at all partners</span>
+        </div>
+        <div class="qr-validity">
+          <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+          <span id="qrValidUntil" data-i18n="VALID_UNTIL_1">Valid until –</span>
+        </div>
+      </div>
+
+      <button class="modal-action-btn" id="closeQrModalBtn" aria-label="Done, close QR code" data-i18n="DONE">Done</button>
+
+      <button class="modal-action-btn" id="scanMerchantBtn" style="display:none; margin-top: .75rem;" aria-label="Scan merchant QR">
+        <i class="fa-solid fa-camera" aria-hidden="true"></i>
+        <span data-i18n="SCAN_MERCHANT_BTN">مسح رمز التاجر</span>
+      </button>
+
+      <!-- Merchant QR Scanner -->
+      <div class="qr-scanner-section hidden" id="qrScannerSection" aria-live="polite">
+        <div class="qr-scanner-head">
+          <h3 class="qr-scanner-title" data-i18n="SCAN_MERCHANT_TITLE">مسح رمز التاجر</h3>
+          <p class="qr-scanner-sub" data-i18n="SCAN_MERCHANT_SUB">وجّه الكاميرا نحو رمز QR الخاص بالتاجر أو ارفع صورة منه</p>
+        </div>
+        <div id="qrScannerHost" class="qr-scanner-host"></div>
+        <label class="modal-action-btn qr-file-btn" for="qrFileScan">
+          <i class="fa-solid fa-image" aria-hidden="true"></i> <span data-i18n="UPLOAD_QR_IMAGE">رفع صورة QR</span>
+        </label>
+        <input type="file" id="qrFileScan" accept="image/*" class="hidden" />
+        <p class="qr-scan-status" id="qrScanStatus"></p>
+        <button class="modal-action-btn modal-action-btn--ghost" id="qrScanCancelBtn" aria-label="Cancel scan">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i> <span data-i18n="PRO_CANCEL">إلغاء</span>
+        </button>
+      </div>
+    </div>
+  </div><!-- /qrModal -->
+
+
+  <!-- PROMO MODAL -->
+  <div class="modal-overlay promo-overlay" id="subPromoModal" role="dialog"
+       aria-modal="true" aria-label="Subscribe to X Deal" aria-hidden="true">
+    <div class="promo-modal">
+      <button class="promo-close-btn" id="closeSubPromoModal" aria-label="Close and return">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div class="promo-graphic" aria-hidden="true">
+        <div class="promo-ring promo-ring--1"></div>
+        <div class="promo-ring promo-ring--2"></div>
+        <div class="promo-ring promo-ring--3"></div>
+        <i class="fa-solid fa-crown promo-crown"></i>
+      </div>
+      <h2 class="promo-title" data-i18n="UNLOCK_DISCOUNTS">Unlock Your Discounts</h2>
+      <p class="promo-subtitle" data-i18n="SUBSCRIBE_TO_ACCESS_EXCLUSIVE_MEMBER_ONLY_DEALS_AT_500_VENDORS_ACROSS_EGYPT">
+        Subscribe to access exclusive member-only deals at 500+ vendors across Egypt.
+      </p>
+      <ul class="promo-benefits" aria-label="Subscription benefits">
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-tag"></i></span>
+          <span data-i18n="UP_TO_40_OFF_AT_ALL_PARTNER_VENDORS">Up to <strong>40% OFF</strong> at all partner vendors</span>
+        </li>
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-qrcode"></i></span>
+          <span data-i18n="INSTANT_QR_DISCOUNT_CARD_SHOW_SAVE_INSTANTLY">Instant QR discount card — show &amp; save instantly</span>
+        </li>
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+          <span data-i18n="EARN_EGP_100_FOR_EVERY_FRIEND_YOU_REFER">Earn <strong>EGP 100</strong> for every friend you refer</span>
+        </li>
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+          <span data-i18n="FULL_30_DAY_ACCESS_FROM_YOUR_SUBSCRIPTION_DATE">Full <strong>30-day</strong> access from your subscription date</span>
+        </li>
+      </ul>
+      <div class="promo-price-block" aria-label="Price: 250 Egyptian Pounds per month">
+        <span class="promo-price-currency" data-i18n="CURRENCY">EGP</span>
+        <span class="promo-price-amount">250</span>
+        <span class="promo-price-period" data-i18n="PER_MONTH">/ month</span>
+      </div>
+      <p class="promo-cancel-note" data-i18n="NO_HIDDEN_FEES">No hidden fees &middot; Cancel anytime</p>
+      <button class="promo-cta-btn" id="subPromoSubscribeBtn" aria-label="Subscribe now for 250 EGP per month">
+        <i class="fa-solid fa-crown" aria-hidden="true"></i>
+        <span data-i18n="SUBSCRIBE_NOW">Subscribe Now</span>
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div><!-- /subPromoModal -->
+
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <i class="fa-solid fa-circle-check toast-icon" aria-hidden="true"></i>
+    <span id="toastMessage">Done!</span>
+  </div>
+
+  <!-- LANGUAGE PICKER MODAL -->
+  <div class="modal-overlay" id="langModal" role="dialog" aria-modal="true"
+       aria-label="Choose language" aria-hidden="true">
+    <div class="lang-modal" role="document">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" data-i18n="LANGUAGE">Language</h2>
+        <button class="modal-close-btn" id="closeLangModal" aria-label="Close">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="lang-options">
+        <label class="lang-option" data-lang="en" tabindex="0" role="radio" aria-checked="true">
+          <div class="lang-option__info">
+            <span class="lang-option__name" data-i18n="LANG_EN">English</span>
+            <span class="lang-option__native">English</span>
+          </div>
+          <div class="lang-radio" aria-hidden="true"></div>
+        </label>
+        <label class="lang-option" data-lang="ar" tabindex="0" role="radio" aria-checked="false">
+          <div class="lang-option__info">
+            <span class="lang-option__name" data-i18n="LANG_AR">Arabic</span>
+            <span class="lang-option__native">العربية</span>
+          </div>
+          <div class="lang-radio" aria-hidden="true"></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode_UTF8.js"></script>
+  <script src="js/locales.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="X Deal – Vendor offer detail with exclusive discount information and terms." />
+  <meta name="theme-color" content="#0A1628" />
+  <title>Offer Details – X Deal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <div id="app">
+    <div class="status-bar" aria-hidden="true">
+      <span class="status-time" id="statusTime">12:00</span>
+      <div class="status-icons">
+        <i class="fa-solid fa-signal"></i><i class="fa-solid fa-wifi"></i><i class="fa-solid fa-battery-full"></i>
+      </div>
+    </div>
+
+    <div id="mainShell" class="main-shell">
+      <main role="main" style="padding-top: 0; margin-top: 0;">
+        <article id="offerDetailBody" aria-label="Offer details" class="od-redesign">
+
+          <div class="od-hero" id="offerDetailHero">
+            <div class="od-hero__actions">
+              <a href="javascript:history.back()" class="od-action-btn" aria-label="Back">
+                <i class="fa-solid fa-arrow-left"></i>
+              </a>
+              <div style="display:flex; gap:var(--sp-2);">
+                <button class="od-action-btn" id="offerDetailShareBtn" aria-label="Share"><i
+                    class="fa-solid fa-arrow-up-from-bracket"></i></button>
+                <button class="od-action-btn" id="offerDetailFavBtn" aria-label="Favorite"><i class="fa-regular fa-heart"></i></button>
+              </div>
+            </div>
+            <div class="od-ribbon">
+              <span class="od-ribbon__val" id="offerDetailBadgeVal">0</span>
+              <span class="od-ribbon__pct">%</span>
+            </div>
+          </div>
+
+          <div class="od-meta">
+            <h2 class="od-vendor-name" id="offerDetailCat">Category</h2>
+            <h1 class="od-offer-title" id="offerDetailName">Vendor Offer Title</h1>
+
+            <div class="od-stats">
+              <div class="od-rating">
+                <span class="od-rating__count">(1472 تقييم)</span>
+                <span class="od-rating__score">4.7</span>
+                <i class="fa-solid fa-star"></i>
+              </div>
+              <div class="od-expiry">
+                <span id="offerDetailValidity">ينتهي في: 31-07-2026</span>
+                <i class="fa-regular fa-clock"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="od-tabs-container">
+            <div class="od-tabs">
+              <button class="od-tab active" data-target="tab-contents" data-i18n="OD_TAB_CONTENTS">محتويات العرض</button>
+              <button class="od-tab" data-target="tab-branches" data-i18n="OD_TAB_BRANCHES">الفروع</button>
+              <button class="od-tab" data-target="tab-terms" data-i18n="OD_TAB_TERMS">شروط الاستخدام</button>
+              <button class="od-tab" data-target="tab-info" data-i18n="OD_TAB_INFO">معلومات التاجر</button>
+            </div>
+          </div>
+
+          <div class="od-content">
+            <div id="tab-contents" class="od-tab-pane active">
+              <div class="od-coupons-list" id="couponsList">
+              </div>
+            </div>
+
+            <div id="tab-branches" class="od-tab-pane">
+              <div class="od-branches-list" id="offerDetailBranches">
+                <p style="padding:var(--sp-4); text-align:center; color:var(--color-text-muted);">جاري تحميل الفروع...</p>
+              </div>
+            </div>
+            <div id="tab-terms" class="od-tab-pane">
+              <ul class="od-terms-list" id="offerDetailTerms"></ul>
+            </div>
+            <div id="tab-info" class="od-tab-pane">
+              <div class="od-info-section" id="offerDetailInfo">
+                <p style="padding:var(--sp-4); text-align:center; color:var(--color-text-muted);">معلومات التاجر ستظهر
+                  هنا.</p>
+              </div>
+            </div>
+          </div>
+
+        </article>
+      </main>
+      <div id="navBottom"></div>
+    </div>
+
+  </div>
+<!-- QR MODAL -->
+  <div class="modal-overlay" id="qrModal" role="dialog" aria-modal="true"
+       aria-label="Your QR Code" aria-hidden="true">
+    <div class="modal" id="qrModalContent">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <p class="modal-subtitle" data-i18n="PRESENT_TO_CASHIER">Present to cashier</p>
+          <h2 class="modal-title" data-i18n="YOUR_DISCOUNT_QR">Your Discount QR</h2>
+        </div>
+        <button class="modal-close-btn" id="closeQrModal" aria-label="Close QR modal">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- QR Display -->
+      <div class="qr-display" id="qrActiveDisplay" aria-label="Active QR code">
+        <div class="qr-frame">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="qr-svg" aria-hidden="true">
+            <rect x="10" y="10" width="60" height="60" rx="6" fill="#0A1628"/>
+            <rect x="18" y="18" width="44" height="44" rx="4" fill="white"/>
+            <rect x="26" y="26" width="28" height="28" rx="2" fill="#0A1628"/>
+            <rect x="130" y="10" width="60" height="60" rx="6" fill="#0A1628"/>
+            <rect x="138" y="18" width="44" height="44" rx="4" fill="white"/>
+            <rect x="146" y="26" width="28" height="28" rx="2" fill="#0A1628"/>
+            <rect x="10" y="130" width="60" height="60" rx="6" fill="#0A1628"/>
+            <rect x="18" y="138" width="44" height="44" rx="4" fill="white"/>
+            <rect x="26" y="146" width="28" height="28" rx="2" fill="#0A1628"/>
+            <rect x="80" y="10" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="10" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="10" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="20" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="30" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="30" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="40" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="40" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="60" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="60" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="10" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="30" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="50" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="70" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="130" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="150" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="80" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="20" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="40" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="120" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="160" y="90" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="10" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="30" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="140" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="100" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="20" y="110" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="120" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="140" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="160" y="130" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="110" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="150" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="140" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="150" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="130" y="150" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="80" y="160" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="100" y="160" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="170" y="160" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="90" y="170" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="150" y="170" width="10" height="10" rx="1" fill="#0A1628"/>
+            <rect x="82" y="82" width="36" height="36" rx="6" fill="white"/>
+            <text x="100" y="107" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif"
+                  font-size="18" font-weight="800" fill="#0A1628">X</text>
+          </svg>
+          <div class="scan-beam" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--tl" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--tr" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--bl" aria-hidden="true"></div>
+          <div class="qr-corner qr-corner--br" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- QR Expired State -->
+      <div class="qr-expired-display hidden" id="qrExpiredDisplay" aria-live="polite">
+        <div class="qr-expired-icon" aria-hidden="true"><i class="fa-solid fa-ban"></i></div>
+        <h3 class="qr-expired-title" data-i18n="SUBSCRIPTION_EXPIRED">Subscription Expired</h3>
+        <p class="qr-expired-sub" data-i18n="SUB_ENDED_RENEW">Your subscription has ended. Renew now to continue enjoying exclusive discounts.</p>
+        <button class="modal-action-btn modal-action-btn--danger" id="renewSubBtn" aria-label="Renew subscription" data-i18n="RENEW_SUBSCRIPTION">Renew Subscription</button>
+      </div>
+
+      <!-- User Info -->
+      <div class="qr-user-info" id="qrUserInfo">
+        <p class="qr-user-name" id="qrUserName">Ahmed Hassan</p>
+        <p class="qr-user-id"><span data-i18n="MEMBER_ID">Member ID:</span> <strong id="qrMemberId">XD-2024-001</strong></p>
+      </div>
+
+      <!-- Validity Row -->
+      <div class="qr-discount-row" id="qrValidityRow">
+        <div class="qr-discount-badge">
+          <i class="fa-solid fa-tag" aria-hidden="true"></i>
+          <span data-i18n="QR_DISCOUNT_BADGE">Up to <strong>40% OFF</strong> at all partners</span>
+        </div>
+        <div class="qr-validity">
+          <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+          <span id="qrValidUntil" data-i18n="VALID_UNTIL_1">Valid until –</span>
+        </div>
+      </div>
+
+      <button class="modal-action-btn" id="closeQrModalBtn" aria-label="Done, close QR code" data-i18n="DONE">Done</button>
+
+    </div>
+  </div><!-- /qrModal -->
+
+
+  <!-- PROMO MODAL -->
+  <div class="modal-overlay promo-overlay" id="subPromoModal" role="dialog"
+       aria-modal="true" aria-label="Subscribe to X Deal" aria-hidden="true">
+    <div class="promo-modal">
+      <button class="promo-close-btn" id="closeSubPromoModal" aria-label="Close and return">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div class="promo-graphic" aria-hidden="true">
+        <div class="promo-ring promo-ring--1"></div>
+        <div class="promo-ring promo-ring--2"></div>
+        <div class="promo-ring promo-ring--3"></div>
+        <i class="fa-solid fa-crown promo-crown"></i>
+      </div>
+      <h2 class="promo-title" data-i18n="UNLOCK_DISCOUNTS">Unlock Your Discounts</h2>
+      <p class="promo-subtitle" data-i18n="SUBSCRIBE_TO_ACCESS_EXCLUSIVE_MEMBER_ONLY_DEALS_AT_500_VENDORS_ACROSS_EGYPT">
+        Subscribe to access exclusive member-only deals at 500+ vendors across Egypt.
+      </p>
+      <ul class="promo-benefits" aria-label="Subscription benefits">
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-tag"></i></span>
+          <span data-i18n="UP_TO_40_OFF_AT_ALL_PARTNER_VENDORS">Up to <strong>40% OFF</strong> at all partner vendors</span>
+        </li>
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-qrcode"></i></span>
+          <span data-i18n="INSTANT_QR_DISCOUNT_CARD_SHOW_SAVE_INSTANTLY">Instant QR discount card — show &amp; save instantly</span>
+        </li>
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+          <span data-i18n="EARN_EGP_100_FOR_EVERY_FRIEND_YOU_REFER">Earn <strong>EGP 100</strong> for every friend you refer</span>
+        </li>
+        <li>
+          <span class="promo-benefit-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span>
+          <span data-i18n="FULL_30_DAY_ACCESS_FROM_YOUR_SUBSCRIPTION_DATE">Full <strong>30-day</strong> access from your subscription date</span>
+        </li>
+      </ul>
+      <div class="promo-price-block" aria-label="Price: 250 Egyptian Pounds per month">
+        <span class="promo-price-currency" data-i18n="CURRENCY">EGP</span>
+        <span class="promo-price-amount">250</span>
+        <span class="promo-price-period" data-i18n="PER_MONTH">/ month</span>
+      </div>
+      <p class="promo-cancel-note" data-i18n="NO_HIDDEN_FEES">No hidden fees &middot; Cancel anytime</p>
+      <button class="promo-cta-btn" id="subPromoSubscribeBtn" aria-label="Subscribe now for 250 EGP per month">
+        <i class="fa-solid fa-crown" aria-hidden="true"></i>
+        <span data-i18n="SUBSCRIBE_NOW">Subscribe Now</span>
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div><!-- /subPromoModal -->
+
+  <script src="js/core.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode_UTF8.js"></script>
+  <script src="js/locales.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
